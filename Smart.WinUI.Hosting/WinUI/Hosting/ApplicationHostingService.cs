@@ -26,6 +26,7 @@ internal sealed partial class ApplicationHostingService<TApp> : BackgroundServic
         var thread = new Thread(() =>
         {
             var registration = default(CancellationTokenRegistration);
+            var unhandledException = default(Exception);
 #pragma warning disable CA1031
             try
             {
@@ -35,9 +36,26 @@ internal sealed partial class ApplicationHostingService<TApp> : BackgroundServic
                     var queue = DispatcherQueue.GetForCurrentThread();
                     SynchronizationContext.SetSynchronizationContext(new DispatcherQueueSynchronizationContext(queue));
                     var app = serviceProvider.GetRequiredService<TApp>();
+                    app.UnhandledException += (_, e) =>
+                    {
+                        if (!e.Handled)
+                        {
+                            e.Handled = true;
+                            unhandledException ??= e.Exception;
+                            queue.TryEnqueue(app.Exit);
+                        }
+                    };
                     registration = stoppingToken.Register(() => queue.TryEnqueue(app.Exit));
                 });
-                tcs.TrySetResult();
+
+                if (unhandledException is null)
+                {
+                    tcs.TrySetResult();
+                }
+                else
+                {
+                    tcs.TrySetException(unhandledException);
+                }
             }
             catch (Exception ex)
             {
