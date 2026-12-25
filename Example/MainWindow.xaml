@@ -10,13 +10,20 @@
                     PaneDisplayMode="Left"
                     SelectionChanged="OnNavigationSelectionChanged">
         <NavigationView.MenuItems>
-            <NavigationViewItem Content="Data" Tag="Data" />
-            <NavigationViewItem Content="Markup" Tag="Markup" />
-            <NavigationViewItem Content="Input" Tag="Input" />
-            <NavigationViewItem Content="Interactivity" Tag="Interactivity" />
-            <NavigationViewItem Content="Window" Tag="Window" />
-            <NavigationViewItem Content="Utilities" Tag="Utilities" />
-            <NavigationViewItem Content="Extensions" Tag="Extensions" />
+            <NavigationViewItem Content="Data"
+                                Tag="Data" />
+            <NavigationViewItem Content="Markup"
+                                Tag="Markup" />
+            <NavigationViewItem Content="Input"
+                                Tag="Input" />
+            <NavigationViewItem Content="Interactivity"
+                                Tag="Interactivity" />
+            <NavigationViewItem Content="Window"
+                                Tag="Window" />
+            <NavigationViewItem Content="Utilities"
+                                Tag="Utilities" />
+            <NavigationViewItem Content="Extensions"
+                                Tag="Extensions" />
         </NavigationView.MenuItems>
         <Frame x:Name="ContentFrame" />
     </NavigationView>

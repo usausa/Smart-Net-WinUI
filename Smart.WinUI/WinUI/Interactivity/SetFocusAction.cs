@@ -20,6 +20,17 @@ public sealed class SetFocusAction : DependencyObject, IAction
     public object Execute(object? sender, object? parameter)
     {
         var element = TargetObject ?? (sender as FrameworkElement);
-        return (element is not null) && element.Focus(FocusState.Programmatic);
+        if (element is null)
+        {
+            return false;
+        }
+
+        if (element.Focus(FocusState.Programmatic))
+        {
+            return true;
+        }
+
+        element.DispatcherQueue.TryEnqueue(() => element.Focus(FocusState.Programmatic));
+        return false;
     }
 }

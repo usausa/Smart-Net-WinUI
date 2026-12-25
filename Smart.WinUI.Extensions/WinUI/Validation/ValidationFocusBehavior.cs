@@ -36,18 +36,55 @@ public sealed class ValidationFocusBehavior : Behavior<FrameworkElement>
         set => SetValue(TargetProperty, value);
     }
 
+    private bool subscribed;
+
     protected override void OnAttached()
     {
         base.OnAttached();
 
-        AddRequested(Request);
+        AssociatedObject.Loaded += OnLoaded;
+        AssociatedObject.Unloaded += OnUnloaded;
+
+        if (AssociatedObject.IsLoaded)
+        {
+            Subscribe();
+        }
     }
 
     protected override void OnDetaching()
     {
-        RemoveRequested(Request);
+        Unsubscribe();
+
+        AssociatedObject.Loaded -= OnLoaded;
+        AssociatedObject.Unloaded -= OnUnloaded;
 
         base.OnDetaching();
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e) => Subscribe();
+
+    private void OnUnloaded(object sender, RoutedEventArgs e) => Unsubscribe();
+
+    private void Subscribe()
+    {
+        if (subscribed)
+        {
+            return;
+        }
+
+        subscribed = true;
+        AddRequested(Request);
+    }
+
+    private void Unsubscribe()
+    {
+        if (!subscribed)
+        {
+            return;
+        }
+
+        subscribed = false;
+        RemoveRequested(Request);
     }
 
     private void AddRequested(ValidationFocusRequest? request)
@@ -68,8 +105,13 @@ public sealed class ValidationFocusBehavior : Behavior<FrameworkElement>
 
     private static void HandleRequestPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
+        if (e.OldValue == e.NewValue)
+        {
+            return;
+        }
+
         var behavior = (ValidationFocusBehavior)d;
-        if (behavior.AssociatedObject is null)
+        if (!behavior.subscribed)
         {
             return;
         }

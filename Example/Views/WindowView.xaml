@@ -3,18 +3,26 @@
       xmlns:i="using:Microsoft.Xaml.Interactivity"
       xmlns:si="using:Smart.WinUI.Interactivity"
       x:Class="Example.Views.WindowView">
-    <StackPanel Padding="24" Spacing="16">
+    <StackPanel Padding="24"
+                Spacing="16">
         <i:Interaction.Behaviors>
             <si:WindowClosingTrigger>
                 <si:CancelEventAction Cancel="{x:Bind ViewModel.CancelClose, Mode=OneWay}" />
             </si:WindowClosingTrigger>
         </i:Interaction.Behaviors>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-            <TextBlock Width="260" VerticalAlignment="Center" Text="WindowClosingTrigger / CancelEventAction" />
-            <ToggleSwitch IsOn="{x:Bind ViewModel.CancelClose, Mode=TwoWay}" AutomationProperties.AutomationId="CancelClose" />
+        <StackPanel Orientation="Horizontal"
+                    Spacing="12">
+            <TextBlock Width="260"
+                       VerticalAlignment="Center"
+                       Text="WindowClosingTrigger / CancelEventAction" />
+            <ToggleSwitch AutomationProperties.AutomationId="CancelClose"
+                          IsOn="{x:Bind ViewModel.CancelClose, Mode=TwoWay}" />
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-            <TextBlock Width="260" VerticalAlignment="Center" Text="WindowCloseAction" />
+        <StackPanel Orientation="Horizontal"
+                    Spacing="12">
+            <TextBlock Width="260"
+                       VerticalAlignment="Center"
+                       Text="WindowCloseAction" />
             <Button Content="Close">
                 <i:Interaction.Behaviors>
                     <i:EventTriggerBehavior EventName="Click">
@@ -23,19 +31,24 @@
                 </i:Interaction.Behaviors>
             </Button>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-            <TextBlock Width="260" VerticalAlignment="Center" Text="WindowPlacementAction" />
+        <StackPanel Orientation="Horizontal"
+                    Spacing="12">
+            <TextBlock Width="260"
+                       VerticalAlignment="Center"
+                       Text="WindowPlacementAction" />
             <Button Content="TopLeft">
                 <i:Interaction.Behaviors>
                     <i:EventTriggerBehavior EventName="Click">
-                        <si:WindowPlacementAction Margin="8" Placement="TopLeft" />
+                        <si:WindowPlacementAction Margin="8"
+                                                  Placement="TopLeft" />
                     </i:EventTriggerBehavior>
                 </i:Interaction.Behaviors>
             </Button>
             <Button Content="TopRight">
                 <i:Interaction.Behaviors>
                     <i:EventTriggerBehavior EventName="Click">
-                        <si:WindowPlacementAction Margin="8" Placement="TopRight" />
+                        <si:WindowPlacementAction Margin="8"
+                                                  Placement="TopRight" />
                     </i:EventTriggerBehavior>
                 </i:Interaction.Behaviors>
             </Button>
@@ -49,14 +62,16 @@
             <Button Content="BottomLeft">
                 <i:Interaction.Behaviors>
                     <i:EventTriggerBehavior EventName="Click">
-                        <si:WindowPlacementAction Margin="8" Placement="BottomLeft" />
+                        <si:WindowPlacementAction Margin="8"
+                                                  Placement="BottomLeft" />
                     </i:EventTriggerBehavior>
                 </i:Interaction.Behaviors>
             </Button>
             <Button Content="BottomRight">
                 <i:Interaction.Behaviors>
                     <i:EventTriggerBehavior EventName="Click">
-                        <si:WindowPlacementAction Margin="8" Placement="BottomRight" />
+                        <si:WindowPlacementAction Margin="8"
+                                                  Placement="BottomRight" />
                     </i:EventTriggerBehavior>
                 </i:Interaction.Behaviors>
             </Button>

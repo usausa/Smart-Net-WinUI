@@ -76,4 +76,121 @@ public sealed class ListBoxSingleSelectionBehaviorTests
             Assert.Null(behavior.SelectedItem);
         });
     }
+
+    [Fact]
+    public void SelectsItemOfListBoxWhenSelectedItemChanged()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var listBox = new ListBox { Items = { "a", "b", "c" } };
+            var behavior = new ListBoxSingleSelectionBehavior();
+            Interaction.GetBehaviors(listBox).Add(behavior);
+            listBox.SelectedItems.Add("a");
+
+            // Act
+            behavior.SelectedItem = "c";
+
+            // Assert
+            Assert.Equal(["c"], listBox.SelectedItems);
+        });
+    }
+
+    [Fact]
+    public void SelectsItemOfListViewWhenSelectedItemChanged()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var listView = new ListView { Items = { "a", "b", "c" } };
+            var behavior = new ListBoxSingleSelectionBehavior();
+            Interaction.GetBehaviors(listView).Add(behavior);
+            listView.SelectedItems.Add("a");
+
+            // Act
+            behavior.SelectedItem = "c";
+
+            // Assert
+            Assert.Equal(["c"], listView.SelectedItems);
+        });
+    }
+
+    [Fact]
+    public void ClearsSelectionWhenSelectedItemIsNull()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var listBox = new ListBox { Items = { "a", "b" } };
+            var behavior = new ListBoxSingleSelectionBehavior();
+            Interaction.GetBehaviors(listBox).Add(behavior);
+            listBox.SelectedItems.Add("a");
+
+            // Act
+            behavior.SelectedItem = null;
+
+            // Assert
+            Assert.Empty(listBox.SelectedItems);
+        });
+    }
+
+    [Fact]
+    public void SelectsItemSpecifiedBeforeAttached()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var listView = new ListView { Items = { "a", "b" } };
+            var behavior = new ListBoxSingleSelectionBehavior { SelectedItem = "b" };
+
+            // Act
+            Interaction.GetBehaviors(listView).Add(behavior);
+
+            // Assert
+            Assert.Equal(["b"], listView.SelectedItems);
+        });
+    }
+
+    [Fact]
+    public void AppliesSelectedItemChangedWhileDetached()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var listView = new ListView { Items = { "a", "b" } };
+            var behavior = new ListBoxSingleSelectionBehavior();
+            var behaviors = Interaction.GetBehaviors(listView);
+            behaviors.Add(behavior);
+            listView.SelectedItems.Add("a");
+            behaviors.Remove(behavior);
+            behavior.SelectedItem = null;
+
+            // Act
+            behaviors.Add(behavior);
+
+            // Assert
+            Assert.Empty(listView.SelectedItems);
+        });
+    }
+
+    [Fact]
+    public void KeepsSelectionChangedWhileDetached()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var listView = new ListView { Items = { "a", "b" } };
+            var behavior = new ListBoxSingleSelectionBehavior { SelectedItem = "a" };
+            var behaviors = Interaction.GetBehaviors(listView);
+            behaviors.Add(behavior);
+            behaviors.Remove(behavior);
+            listView.SelectedItem = "b";
+
+            // Act
+            behaviors.Add(behavior);
+
+            // Assert
+            Assert.Equal(["b"], listView.SelectedItems);
+        });
+    }
 }

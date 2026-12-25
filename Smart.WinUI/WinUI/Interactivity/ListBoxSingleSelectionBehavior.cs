@@ -13,7 +13,7 @@ public sealed class ListBoxSingleSelectionBehavior : Behavior<Selector>
         nameof(SelectedItem),
         typeof(object),
         typeof(ListBoxSingleSelectionBehavior),
-        new PropertyMetadata(null));
+        new PropertyMetadata(null, HandleSelectedItemPropertyChanged));
 
     public object? SelectedItem
     {
@@ -21,12 +21,20 @@ public sealed class ListBoxSingleSelectionBehavior : Behavior<Selector>
         set => SetValue(SelectedItemProperty, value);
     }
 
+    private bool pending;
+
     protected override void OnAttached()
     {
         base.OnAttached();
 
         SelectorHelper.EnableMultipleSelection(AssociatedObject);
         AssociatedObject.SelectionChanged += OnSelectionChanged;
+
+        if (pending)
+        {
+            pending = false;
+            AssociatedObject.SelectedItem = SelectedItem;
+        }
     }
 
     protected override void OnDetaching()
@@ -34,6 +42,19 @@ public sealed class ListBoxSingleSelectionBehavior : Behavior<Selector>
         AssociatedObject.SelectionChanged -= OnSelectionChanged;
 
         base.OnDetaching();
+    }
+
+    private static void HandleSelectedItemPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var behavior = (ListBoxSingleSelectionBehavior)d;
+        if (behavior.AssociatedObject is null)
+        {
+            behavior.pending = true;
+        }
+        else
+        {
+            behavior.AssociatedObject.SelectedItem = e.NewValue;
+        }
     }
 
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs e)

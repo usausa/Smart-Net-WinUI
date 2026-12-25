@@ -1,16 +1,42 @@
 namespace Smart.WinUI.Validation;
 
+using System.Reflection;
+
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.Xaml.Interactivity;
 
 using Smart.Mvvm.ViewModels;
+using Smart.WinUI.Messaging;
 
 public sealed class ValidationFocusBehaviorTests
 {
+    private static readonly MethodInfo LoadedMethod =
+        typeof(ValidationFocusBehavior).GetMethod("OnLoaded", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+    private static readonly MethodInfo UnloadedMethod =
+        typeof(ValidationFocusBehavior).GetMethod("OnUnloaded", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+    private static readonly PropertyInfo ReferenceCountProperty =
+        typeof(ValidationFocusRequest).GetProperty("ReferenceCount", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+    private static ValidationFocusBehavior Attach(ValidationFocusRequest request)
+    {
+        var behavior = new ValidationFocusBehavior { Request = request };
+        Interaction.GetBehaviors(new Border()).Add(behavior);
+        return behavior;
+    }
+
+    private static void RaiseLoaded(ValidationFocusBehavior behavior) => LoadedMethod.Invoke(behavior, [behavior.AssociatedObject, null]);
+
+    private static void RaiseUnloaded(ValidationFocusBehavior behavior) => UnloadedMethod.Invoke(behavior, [behavior.AssociatedObject, null]);
+
+    private static int GetReferenceCount(ValidationFocusRequest request) => (int)ReferenceCountProperty.GetValue(request)!;
+
     private static TextBox Keyed(string key)
     {
         var textBox = new TextBox();
-        Behavior.SetKey(textBox, key);
+        Smart.WinUI.Behavior.SetKey(textBox, key);
         return textBox;
     }
 
@@ -74,6 +100,100 @@ public sealed class ValidationFocusBehaviorTests
 
             // Assert
             Assert.Null(target);
+        });
+    }
+
+    [Fact]
+    public void SubscribesRequestWhenLoaded()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var request = new ValidationFocusRequest();
+            var behavior = Attach(request);
+            var before = GetReferenceCount(request);
+
+            // Act
+            RaiseLoaded(behavior);
+
+            // Assert
+            Assert.Equal(0, before);
+            Assert.Equal(1, GetReferenceCount(request));
+        });
+    }
+
+    [Fact]
+    public void UnsubscribesRequestWhenUnloaded()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var request = new ValidationFocusRequest();
+            var behavior = Attach(request);
+            RaiseLoaded(behavior);
+
+            // Act
+            RaiseUnloaded(behavior);
+
+            // Assert
+            Assert.Equal(0, GetReferenceCount(request));
+        });
+    }
+
+    [Fact]
+    public void SubscribesRequestAgainWhenReloaded()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var request = new ValidationFocusRequest();
+            var behavior = Attach(request);
+            RaiseLoaded(behavior);
+            RaiseUnloaded(behavior);
+
+            // Act
+            RaiseLoaded(behavior);
+
+            // Assert
+            Assert.Equal(1, GetReferenceCount(request));
+        });
+    }
+
+    [Fact]
+    public void FollowsRequestChangedWhileLoaded()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var first = new ValidationFocusRequest();
+            var second = new ValidationFocusRequest();
+            var behavior = Attach(first);
+            RaiseLoaded(behavior);
+
+            // Act
+            behavior.Request = second;
+
+            // Assert
+            Assert.Equal(0, GetReferenceCount(first));
+            Assert.Equal(1, GetReferenceCount(second));
+        });
+    }
+
+    [Fact]
+    public void UnsubscribesRequestWhenDetached()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var request = new ValidationFocusRequest();
+            var behavior = Attach(request);
+            RaiseLoaded(behavior);
+
+            // Act
+            behavior.Detach();
+
+            // Assert
+            Assert.Equal(0, GetReferenceCount(request));
         });
     }
 }
