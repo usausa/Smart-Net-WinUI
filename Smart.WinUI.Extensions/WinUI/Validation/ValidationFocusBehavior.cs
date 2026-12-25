@@ -136,6 +136,7 @@ public sealed class ValidationFocusBehavior : Behavior<FrameworkElement>
                 return;
             }
 
+            root.UpdateLayout();
             var target = FindTarget(root, errorInfo);
             target?.Focus(FocusState.Programmatic);
         });

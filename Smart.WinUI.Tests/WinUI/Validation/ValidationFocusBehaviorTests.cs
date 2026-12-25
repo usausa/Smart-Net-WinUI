@@ -11,6 +11,8 @@ using Smart.WinUI.Messaging;
 
 public sealed class ValidationFocusBehaviorTests
 {
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
     private static readonly MethodInfo LoadedMethod =
         typeof(ValidationFocusBehavior).GetMethod("OnLoaded", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
@@ -100,6 +102,32 @@ public sealed class ValidationFocusBehaviorTests
 
             // Assert
             Assert.Null(target);
+        });
+    }
+
+    [Fact]
+    public void FocusesElementInsideScrollViewerShownAfterRequest()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var button = new Button();
+            Smart.WinUI.Behavior.SetKey(button, "First");
+            var viewer = new ScrollViewer { Visibility = Visibility.Collapsed, Content = button };
+            var panel = new StackPanel { Children = { new Button(), viewer } };
+            using var errors = new ErrorInfo();
+            errors.AddError("First", "error");
+            var request = new ValidationFocusRequest();
+            Interaction.GetBehaviors(panel).Add(new ValidationFocusBehavior { Request = request, Target = errors });
+            using var window = new TestWindow(panel);
+
+            // Act
+            request.FocusRequest();
+            viewer.Visibility = Visibility.Visible;
+            XamlThread.ProcessUntil(() => button.FocusState != FocusState.Unfocused, Timeout);
+
+            // Assert
+            Assert.NotEqual(FocusState.Unfocused, button.FocusState);
         });
     }
 
