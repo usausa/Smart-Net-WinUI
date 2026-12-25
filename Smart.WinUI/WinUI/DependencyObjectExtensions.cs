@@ -95,18 +95,39 @@ public static class DependencyObjectExtensions
     public static IEnumerable<T> FindDescendants<T>(this DependencyObject source)
         where T : DependencyObject
     {
+        Stack<(DependencyObject Parent, int Index, int Count)>? ancestors = null;
+        var index = 0;
         var count = VisualTreeHelper.GetChildrenCount(source);
-        for (var i = 0; i < count; i++)
+        while (true)
         {
-            var child = VisualTreeHelper.GetChild(source, i);
-            if (child is T typedChild)
+            if (index < count)
             {
-                yield return typedChild;
-            }
+                var child = VisualTreeHelper.GetChild(source, index);
+                index++;
+                if (child is T typedChild)
+                {
+                    yield return typedChild;
+                }
 
-            foreach (var descendant in child.FindDescendants<T>())
+                var childCount = VisualTreeHelper.GetChildrenCount(child);
+                if (childCount > 0)
+                {
+                    if (index < count)
+                    {
+                        ancestors ??= new Stack<(DependencyObject Parent, int Index, int Count)>();
+                        ancestors.Push((source, index, count));
+                    }
+
+                    (source, index, count) = (child, 0, childCount);
+                }
+            }
+            else if (ancestors is { Count: > 0 })
             {
-                yield return descendant;
+                (source, index, count) = ancestors.Pop();
+            }
+            else
+            {
+                yield break;
             }
         }
     }
@@ -136,21 +157,33 @@ public static class DependencyObjectExtensions
     }
 
     public static T? FindDescendant<T>(this DependencyObject source)
-        where T : DependencyObject =>
-        source.FindDescendants<T>().FirstOrDefault();
+        where T : DependencyObject
+    {
+        var count = VisualTreeHelper.GetChildrenCount(source);
+        for (var i = 0; i < count; i++)
+        {
+            if (VisualTreeHelper.GetChild(source, i).FindDescendantOrSelf<T>() is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
 
     public static T? FindDescendant<T>(this DependencyObject source, Func<T, bool> predicate)
         where T : DependencyObject =>
-        source.FindDescendants<T>().FirstOrDefault(predicate);
+        source.FindDescendant<T, Func<T, bool>>(predicate, static (x, p) => p(x));
 
     public static T? FindDescendant<T, TState>(this DependencyObject source, TState state, Func<T, TState, bool> predicate)
         where T : DependencyObject
     {
-        foreach (var descendant in source.FindDescendants<T>())
+        var count = VisualTreeHelper.GetChildrenCount(source);
+        for (var i = 0; i < count; i++)
         {
-            if (predicate(descendant, state))
+            if (VisualTreeHelper.GetChild(source, i).FindDescendantOrSelf(state, predicate) is { } found)
             {
-                return descendant;
+                return found;
             }
         }
 

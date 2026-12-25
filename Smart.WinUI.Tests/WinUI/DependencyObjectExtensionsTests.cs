@@ -164,6 +164,63 @@ public sealed class DependencyObjectExtensionsTests
     }
 
     [Fact]
+    public void FindDescendantsReturnsDescendantsInTreeOrder()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var (first, panel, border) = Build();
+            var second = new Border();
+            var last = new Canvas();
+            first.Children.Add(second);
+            var root = new StackPanel { Children = { first, last } };
+
+            // Act & Assert
+            Assert.Equal([first, panel, border, border.Child, second, last], root.FindDescendants<UIElement>());
+            Assert.Same(last, root.FindDescendant<Canvas>());
+            Assert.Same(second, root.FindDescendant<Border, Border>(second, static (x, s) => x == s));
+        });
+    }
+
+    [Fact]
+    public void FindDescendantsSearchesWithoutAllocation()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var children = Enumerable.Range(0, 100).Select(static _ => new Border()).ToList();
+            var panel = new StackPanel();
+            foreach (var child in children)
+            {
+                panel.Children.Add(child);
+            }
+
+            // Act
+            var all = MeasureAllocation(() => _ = panel.FindDescendants<Button>().FirstOrDefault());
+            var first = MeasureAllocation(() => _ = panel.FindDescendant<Button>());
+            var matched = MeasureAllocation(() => _ = panel.FindDescendant<Border>(static _ => false));
+            GC.KeepAlive(children);
+
+            // Assert
+            Assert.InRange(all, 0, 999);
+            Assert.InRange(first, 0, 99);
+            Assert.InRange(matched, 0, 99);
+        });
+    }
+
+    private static long MeasureAllocation(Action action)
+    {
+        for (var i = 0; i < 10; i++)
+        {
+            action();
+        }
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        action();
+        return GC.GetAllocatedBytesForCurrentThread() - before;
+    }
+
+    [Fact]
     public void FindDescendantWithStatePassesState()
     {
         XamlThread.Run(static () =>

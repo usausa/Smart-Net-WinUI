@@ -30,11 +30,14 @@ public sealed class SetFocusAction : DependencyObject, IAction
             return true;
         }
 
+        PostFocus(element);
+        return false;
+    }
+
+    private static void PostFocus(FrameworkElement element) =>
         element.DispatcherQueue.TryEnqueue(() =>
         {
             element.UpdateLayout();
             element.Focus(FocusState.Programmatic);
         });
-        return false;
-    }
 }
