@@ -6,9 +6,11 @@ using System.Reflection;
 using Microsoft.UI.Xaml;
 using Microsoft.Xaml.Interactivity;
 
+using Smart.Linq;
+
 using Windows.ApplicationModel.DataTransfer;
 
-[RequiresUnreferencedCode("Uses GetMethod to find method by name; method metadata may be trimmed.")]
+[RequiresUnreferencedCode("Uses GetRuntimeMethods to find method by name; method metadata may be trimmed.")]
 public sealed class ClipboardSetDataAction : DependencyObject, IAction
 {
     public static readonly DependencyProperty TargetObjectProperty = DependencyProperty.Register(
@@ -29,7 +31,7 @@ public sealed class ClipboardSetDataAction : DependencyObject, IAction
         typeof(ClipboardSetDataAction),
         new PropertyMetadata(null));
 
-    public object TargetObject
+    public object? TargetObject
     {
         get => GetValue(TargetObjectProperty);
         set => SetValue(TargetObjectProperty, value);
@@ -55,9 +57,9 @@ public sealed class ClipboardSetDataAction : DependencyObject, IAction
 
     public object Execute(object? sender, object? parameter)
     {
-        var target = TargetObject;
+        var target = TargetObject ?? sender;
         var methodName = MethodName;
-        if (String.IsNullOrEmpty(methodName))
+        if ((target is null) || String.IsNullOrEmpty(methodName))
         {
             return false;
         }
@@ -66,7 +68,8 @@ public sealed class ClipboardSetDataAction : DependencyObject, IAction
             (cachedType != target.GetType()) ||
             (cachedMethodName != methodName))
         {
-            var methodInfo = target.GetType().GetMethod(methodName, BindingFlags.Instance | BindingFlags.Public);
+            var methodInfo = target.GetType().GetRuntimeMethods()
+                .FirstOrDefault(methodName, static (m, s) => (m.Name == s) && (m.GetParameters().Length == 0));
             if (methodInfo is null)
             {
                 return false;

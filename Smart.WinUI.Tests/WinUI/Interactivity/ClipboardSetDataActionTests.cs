@@ -38,6 +38,29 @@ public sealed class ClipboardSetDataActionTests
         }
     }
 
+    private sealed class OverloadSource
+    {
+        public string? Called { get; private set; }
+
+        public string? GetText(string value)
+        {
+            Called = value;
+            return null;
+        }
+
+        public string? GetText()
+        {
+            Called = "none";
+            return null;
+        }
+
+        public string? GetValue(string value)
+        {
+            Called = value;
+            return null;
+        }
+    }
+
     [Fact]
     public void ReturnsFalseWhenMethodNameIsNull()
     {
@@ -48,6 +71,49 @@ public sealed class ClipboardSetDataActionTests
             {
                 TargetObject = new DataSource { Text = "abc" },
                 MethodName = null!,
+                Format = "Text"
+            };
+
+            // Act
+            var result = action.Execute(null, null);
+
+            // Assert
+            Assert.False((bool)result);
+        });
+    }
+
+    [Fact]
+    public void CallsMethodOfSenderWhenTargetObjectIsNull()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var sender = new DataSource();
+            var action = new ClipboardSetDataAction
+            {
+                TargetObject = null,
+                MethodName = nameof(DataSource.GetFirst),
+                Format = "Text"
+            };
+
+            // Act
+            action.Execute(sender, null);
+
+            // Assert
+            Assert.True(sender.FirstCalled);
+        });
+    }
+
+    [Fact]
+    public void ReturnsFalseWhenTargetObjectAndSenderAreNull()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var action = new ClipboardSetDataAction
+            {
+                TargetObject = null,
+                MethodName = nameof(DataSource.GetFirst),
                 Format = "Text"
             };
 
@@ -170,6 +236,51 @@ public sealed class ClipboardSetDataActionTests
 
             // Assert
             Assert.Equal("failed", exception.Message);
+        });
+    }
+
+    [Fact]
+    public void CallsParameterlessMethodWhenOverloaded()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var source = new OverloadSource();
+            var action = new ClipboardSetDataAction
+            {
+                TargetObject = source,
+                MethodName = nameof(OverloadSource.GetText),
+                Format = "Text"
+            };
+
+            // Act
+            action.Execute(null, null);
+
+            // Assert
+            Assert.Equal("none", source.Called);
+        });
+    }
+
+    [Fact]
+    public void ReturnsFalseWhenMethodHasParameter()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            var source = new OverloadSource();
+            var action = new ClipboardSetDataAction
+            {
+                TargetObject = source,
+                MethodName = nameof(OverloadSource.GetValue),
+                Format = "Text"
+            };
+
+            // Act
+            var result = action.Execute(null, null);
+
+            // Assert
+            Assert.False((bool)result);
+            Assert.Null(source.Called);
         });
     }
 }

@@ -22,6 +22,8 @@ public sealed class ValidationFocusBehaviorTests
     private static readonly PropertyInfo ReferenceCountProperty =
         typeof(ValidationFocusRequest).GetProperty("ReferenceCount", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
+    private sealed class TestViewModel : ViewModelBase;
+
     private static ValidationFocusBehavior Attach(ValidationFocusRequest request)
     {
         var behavior = new ValidationFocusBehavior { Request = request };
@@ -124,6 +126,30 @@ public sealed class ValidationFocusBehaviorTests
             // Act
             request.FocusRequest();
             viewer.Visibility = Visibility.Visible;
+            XamlThread.ProcessUntil(() => button.FocusState != FocusState.Unfocused, Timeout);
+
+            // Assert
+            Assert.NotEqual(FocusState.Unfocused, button.FocusState);
+        });
+    }
+
+    [Fact]
+    public void FocusesElementWithErrorOfViewModel()
+    {
+        XamlThread.Run(static () =>
+        {
+            // Arrange
+            using var viewModel = new TestViewModel();
+            viewModel.Errors.AddError("First", "error");
+            var button = new Button();
+            Smart.WinUI.Behavior.SetKey(button, "First");
+            var panel = new StackPanel { DataContext = viewModel, Children = { new Button(), button } };
+            var request = new ValidationFocusRequest();
+            Interaction.GetBehaviors(panel).Add(new ValidationFocusBehavior { Request = request });
+            using var window = new TestWindow(panel);
+
+            // Act
+            request.FocusRequest();
             XamlThread.ProcessUntil(() => button.FocusState != FocusState.Unfocused, Timeout);
 
             // Assert

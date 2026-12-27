@@ -7,7 +7,6 @@ using Microsoft.Xaml.Interactivity;
 
 using Smart.Mvvm.ViewModels;
 using Smart.WinUI.Messaging;
-using Smart.WinUI.ViewModels;
 
 [TypeConstraint(typeof(FrameworkElement))]
 public sealed class ValidationFocusBehavior : Behavior<FrameworkElement>
@@ -130,7 +129,7 @@ public sealed class ValidationFocusBehavior : Behavior<FrameworkElement>
                 return;
             }
 
-            var errorInfo = Target ?? (root.DataContext is ExtendViewModelBase vm ? vm.Errors : null);
+            var errorInfo = Target ?? (root.DataContext is ViewModelBase vm ? vm.Errors : null);
             if (errorInfo is null)
             {
                 return;
