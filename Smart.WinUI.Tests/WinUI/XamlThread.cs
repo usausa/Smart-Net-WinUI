@@ -12,8 +12,12 @@ internal static class XamlThread
 
     private static readonly Lazy<Thread> Worker = new(Start);
 
+    private static readonly int SessionId = Process.GetCurrentProcess().SessionId;
+
     public static void Run(Action action)
     {
+        Assert.SkipWhen(SessionId == 0, "XAML requires an interactive session.");
+
         _ = Worker.Value;
         var task = new Task(action);
         Tasks.Add(task);
