@@ -15,7 +15,7 @@
         <sd:ChainConverter x:Key="BoolToBlendBrush">
             <sd:BoolToColorConverter TrueValue="SeaGreen" FalseValue="IndianRed" />
             <sd:ColorBlendConverter Color="White"
-                                    Raito="0.5" />
+                                    Ratio="0.5" />
             <sd:ColorToBrushConverter />
         </sd:ChainConverter>
         <sd:ReverseConverter x:Key="Reverse" />

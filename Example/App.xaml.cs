@@ -30,7 +30,12 @@ public sealed partial class App
 
     private bool HandleException(Exception ex)
     {
-        if (!showingError && (window?.Content?.XamlRoot is { } root))
+        if (window?.Content?.XamlRoot is not { } root)
+        {
+            return false;
+        }
+
+        if (!showingError)
         {
             showingError = true;
             var dialog = new ContentDialog { XamlRoot = root, Title = "Error", Content = ex.Message, CloseButtonText = "OK" };

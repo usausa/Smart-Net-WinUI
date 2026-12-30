@@ -182,14 +182,14 @@ public sealed class ColorBlendExtensionTests
         XamlThread.Run(static () =>
         {
             // Arrange
-            var ext = new ColorBlendExtension { Color = Colors.Red, Raito = 0.5 };
+            var ext = new ColorBlendExtension { Color = Colors.Red, Ratio = 0.5 };
 
             // Act
             var converter = Assert.IsType<Data.ColorBlendConverter>(MarkupExtensionHelper.Provide(ext));
 
             // Assert
             Assert.Equal(Colors.Red, converter.Color);
-            Assert.Equal(0.5, converter.Raito);
+            Assert.Equal(0.5, converter.Ratio);
         });
     }
 }

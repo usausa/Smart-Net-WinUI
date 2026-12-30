@@ -11,8 +11,8 @@ public sealed partial class ColorBlendExtension : MarkupExtension
 {
     public Color Color { get; set; }
 
-    public double Raito { get; set; }
+    public double Ratio { get; set; }
 
     protected override object ProvideValue() =>
-        new ColorBlendConverter { Color = Color, Raito = Raito };
+        new ColorBlendConverter { Color = Color, Ratio = Ratio };
 }

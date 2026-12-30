@@ -1,4 +1,24 @@
-# Smart-Net-WinUI
+# Smart.WinUI .NET - MVVM helper library for WinUI
+
+[![NuGet](https://img.shields.io/nuget/v/Usa.Smart.WinUI.svg)](https://www.nuget.org/packages/Usa.Smart.WinUI/)
+
+## Features
+
+* Basic converters.
+* Observable commands.
+* Actions, Behaviors and Triggers.
+* Markup extensions.
+* Messenger.
+* Resolver(DI Container) integration.
+* Base class for ViewModel.
+
+## NuGet
+
+| Package | Note  |
+|-|-|
+| [![NuGet](https://img.shields.io/nuget/v/Usa.Smart.WinUI.svg)](https://www.nuget.org/packages/Usa.Smart.WinUI/) | Core library |
+| [![NuGet](https://img.shields.io/nuget/v/Usa.Smart.WinUI.Extensions.svg)](https://www.nuget.org/packages/Usa.Smart.WinUI.Extensions/) | Extension helpers |
+| [![NuGet](https://img.shields.io/nuget/v/Usa.Smart.WinUI.Hosting.svg)](https://www.nuget.org/packages/Usa.Smart.WinUI.Hosting/) | Hosting helpers |
 
 ## Notes
 
@@ -10,3 +30,9 @@
 * In apps with `PublishAot`, an `ItemsSource` that is not an `ObservableCollection<T>`, such as `ObservableView<T>` of Smart.Mvvm, throws when its items change. Add `[assembly: WinRT.GeneratedWinRTExposedExternalType(typeof(System.Collections.ObjectModel.ObservableCollection<object>))]` to the app.
 * `x:Bind` passes only literal text to `ConverterParameter`, and `StaticResource` or markup extensions become `null` without a warning. Use `{Binding}` for converters that take such parameters, such as `ContainsConverter` and `ArrayIndexConverter` with an `ObjectList`.
 * To catch exceptions thrown after `await` in `async void` methods such as `AsyncCommand`, set `ExceptionHandlingSynchronizationContext` with `SynchronizationContext.SetSynchronizationContext` in `OnLaunched`.
+
+## Link
+
+* [Smart.Mvvm](https://github.com/usausa/Smart-Net-Mvvm)
+* [Smart.Resolver](https://github.com/usausa/Smart-Net-Resolver)
+* [Smart.Navigation](https://github.com/usausa/Smart-Net-Navigation)
