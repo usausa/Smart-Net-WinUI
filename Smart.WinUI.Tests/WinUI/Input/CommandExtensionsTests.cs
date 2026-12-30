@@ -3,14 +3,14 @@ namespace Smart.WinUI.Input;
 public sealed class CommandExtensionsTests
 {
     [Fact]
-    public void AsObservableNotifiesCanExecuteChanged()
+    public void ObserveCanExecuteNotifiesUntilDisposed()
     {
         // Arrange
         var command = new DelegateCommand(static () => { });
         var count = 0;
 
         // Act
-        using (command.AsObservable().Subscribe(_ => count++))
+        using (command.ObserveCanExecute().Subscribe(_ => count++))
         {
             command.RaiseCanExecuteChanged();
         }
